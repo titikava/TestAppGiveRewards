@@ -5,6 +5,9 @@ import org.apache.http.HttpStatus;
 import org.example.rewards.client.api.UsersApi;
 import org.example.rewards.client.model.CreateUser;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import tests.clients.UsersClient;
 import tests.fixture.UserCleanup;
 import tests.fixture.UserRequests;
@@ -14,6 +17,7 @@ import tests.steps.UserSteps;
 import tests.utils.DataGenerator;
 
 import java.sql.SQLException;
+import java.util.stream.Stream;
 
 import static tests.config.TestConstants.ErrorCode.*;
 
@@ -48,34 +52,23 @@ public class UserTest {
         userSteps.assertUserCreated(response, user);
     }
 
-    @Test
-    @DisplayName("Попытка создания юзера с коротким паролем")
-    public void createUserInvalidPasswordLess() {
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("checkPassword")
+    @DisplayName("Валидация пароля")
+    public void createUserInvalidPassword(String caseName, String password) {
         var user = prepareUserForTest();
-        user.setPassword("1234567");
+        user.setPassword(password);
         var response = userSteps.createUser(user);
         userSteps.assertApiError(response, HttpStatus.SC_BAD_REQUEST, INVALID_REQUEST.toString());
         userSteps.assertMessageContainsWord(response, "password");
     }
 
-    @Test
-    @DisplayName("Попытка создания юзера с длинным паролем")
-    public void createUserInvalidPasswordBig() {
-        var user = prepareUserForTest();
-        user.setPassword(DataGenerator.generateDecimalDigits(130).toString());
-        var response = userSteps.createUser(user);
-        userSteps.assertApiError(response, HttpStatus.SC_BAD_REQUEST, INVALID_REQUEST.toString());
-        userSteps.assertMessageContainsWord(response, "password");
-    }
-
-    @Test
-    @DisplayName("Попытка создания юзера с паролем равным null")
-    public void createUserInvalidPasswordEqualNull() {
-        var user = prepareUserForTest();
-        user.setPassword(null);
-        var response = userSteps.createUser(user);
-        userSteps.assertApiError(response, HttpStatus.SC_BAD_REQUEST, INVALID_REQUEST.toString());
-        userSteps.assertMessageContainsWord(response, "password");
+    static Stream<Arguments> checkPassword() {
+        return Stream.of(
+                Arguments.of("Короткий пароль", "1234567"),
+                Arguments.of("Длинный пароль", DataGenerator.generateDecimalDigits(130).toString()),
+                Arguments.of("Пароль null", null)
+        );
     }
 
     @Test

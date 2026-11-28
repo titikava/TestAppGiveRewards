@@ -4,7 +4,7 @@ import io.restassured.RestAssured;
 import org.example.rewards.client.ApiClient;
 import org.example.rewards.client.api.UsersApi;
 
-public class UserClients {
+public class UsersClient {
     public UsersApi asAdmin() {
         var client = ApiClient.api(ApiClient.Config.apiConfig());
         UsersApi usersApi = client.users();

@@ -3,9 +3,6 @@ package tests.clients;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import static tests.config.TestConstants.API_BASE_URL;
 
 public class HealthClient {

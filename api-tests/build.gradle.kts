@@ -20,6 +20,9 @@ dependencies {
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
     implementation("jakarta.annotation:jakarta.annotation-api:2.1.1")
     compileOnly("com.google.code.findbugs:jsr305:3.0.2")
+    testRuntimeOnly("org.postgresql:postgresql:42.7.14")
+    testImplementation("com.zaxxer:HikariCP:7.0.2")
+    testImplementation("org.springframework:spring-jdbc:7.0.11")
 }
 
 val generateClient = tasks.register<JavaExec>("generateClient") {
